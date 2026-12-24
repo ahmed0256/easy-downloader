@@ -67,6 +67,22 @@ if ($NoPush) { return }
 # ---------- publish ----------
 Invoke-Git add -A
 if (@(Invoke-Git status --porcelain).Count) { Invoke-Git commit -q -m "Easy Downloader $Version" }
+# the code first, then the tag: sent together, GitHub may miss the tag and make no release
+Invoke-Git push -q origin HEAD:main
+Start-Sleep -Seconds 5
 Invoke-Git tag "v$Version"
-Invoke-Git push -q origin HEAD:main "v$Version"
-Write-Host "OK  sent to GitHub. The release appears in about a minute."
+Invoke-Git push -q origin "v$Version"
+
+# ---------- is it really out? ----------
+if ([IO.File]::ReadAllText((Join-Path $files 'Setup Tools.ps1')) -notmatch "\`$AppRepo = '([^']+)'") { throw 'AppRepo not found' }
+$repo = $matches[1]; $mine = [IO.File]::ReadAllText((Join-Path $rel 'latest.json')).Trim()
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+Write-Host 'Sent to GitHub, waiting for the release ...'
+for ($i = 0; $i -lt 36; $i++) {
+    Start-Sleep -Seconds 5
+    try {
+        $wc = New-Object Net.WebClient; $wc.Encoding = $utf8
+        if ($wc.DownloadString("$repo/latest/download/latest.json").Trim() -eq $mine) { Write-Host "OK  version $Version is out: $repo/latest"; return }
+    } catch { }
+}
+Write-Host "The release did not appear yet. Look at $($repo -replace '/releases$', '/actions')"
