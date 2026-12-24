@@ -1,0 +1,16 @@
+# A pushed version tag (made by "Publish Update.ps1") becomes a release. The files are already built and signed.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release create "$TAG" Release/EasyDownloader.exe Release/latest.json --title "Easy Downloader ${TAG#v}" --notes-file Release/notes.md --latest

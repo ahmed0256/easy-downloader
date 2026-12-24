@@ -1,0 +1,13 @@
+# everything that belongs to one computer, and the tools the program downloads by itself
+Backups/
+/Easy Downloader.exe
+Easy Downloader Files/Tools/
+Easy Downloader Files/Update/
+Easy Downloader Files/Follows/
+Easy Downloader Files/*.exe
+Easy Downloader Files/*.json
+Easy Downloader Files/*.json.new
+Easy Downloader Files/*.key
+*private-key*
+cookies*.txt
+archive*.txt
